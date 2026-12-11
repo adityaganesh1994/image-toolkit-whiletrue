@@ -17,6 +17,7 @@ def threshold(grey, level):
     Returns
         A new bool array of shape (h, w): True where the value is at least level (>=), False elsewhere.
     """
+    pass
     raise NotImplementedError
 
 
