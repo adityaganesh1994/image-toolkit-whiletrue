@@ -24,6 +24,10 @@ def adjust_brightness(image, amount):
     Returns
         A new uint8 array, same shape: new = old + amount, clipped to 0 - 255 (250 + 10 -> 255, 5 - 10 -> 0).
     """
+    converted_image = image.astype(np.int16)
+    new_image = converted_image + amount
+    return np.clip(new_image, 0, 255).astype(np.uint8)
+
     raise NotImplementedError
 
 
@@ -37,6 +41,10 @@ def adjust_contrast(image, factor):
         A new uint8 array, same shape: new = 128 + factor * (old - 128), rounded with np.round and clipped to
         0 - 255. Example with factor 2: 128 -> 128, 150 -> 172, 200 -> 255, 50 -> 0.
     """
+    converted_image = image.astype(np.int16)
+    new_image = (converted_image - 128)*factor + 128
+    return np.clip(new_image, 0, 255).round().astype(np.uint8)
+
     raise NotImplementedError
 
 
@@ -48,6 +56,10 @@ def invert(image):
     Returns
         A new uint8 array, same shape: new = 255 - old (0 -> 255, 255 -> 0, 100 -> 155).
     """
+    converted_image = image.astype(np.int16)
+    new_image = (255 - converted_image)
+    return new_image.astype(np.uint8)
+
     raise NotImplementedError
 
 
@@ -63,6 +75,12 @@ def gamma(image, g):
     Raises
         ValueError if g <= 0.
     """
+    if g <=0:
+        raise ValueError
+    converted_image = image.astype(np.int16)
+    new_image = 255*(converted_image/255)**g
+    return np.round(new_image).astype(np.uint8)
+
     raise NotImplementedError
 
 
@@ -76,6 +94,11 @@ def tint(image, factors):
         A new uint8 array of shape (h, w, 3): new red = factor_red * old red, and so on for green and blue;
         rounded with np.round and clipped to 0 - 255. Use broadcasting, no loop over the pixels or the channels.
     """
+    converted_image = image.astype(np.int16)
+    factors = np.array(factors)
+    new_image = converted_image * factors
+    return np.clip(np.round(new_image), 0, 255).astype(np.uint8)
+
     raise NotImplementedError
 
 
@@ -92,6 +115,9 @@ def sepia(image):
         (the rows of the matrix SEPIA), rounded with np.round and clipped to 0 - 255.
         Example: the pixel (100, 100, 100) becomes (135, 120, 94). Use broadcasting, no loop over the pixels.
     """
+    converted_image = image.astype(np.int16)
+    new_image = np.matmul(converted_image, SEPIA.T)
+    return np.clip(np.round(new_image), 0, 255).astype(np.uint8)
     raise NotImplementedError
 
 
@@ -106,4 +132,11 @@ def blend(a, b, alpha):
     Raises
         ValueError if the shapes differ or if alpha is smaller than 0 or larger than 1.
     """
+    if a.shape != b.shape or alpha < 0 or alpha > 1:
+        raise ValueError
+    converted_image_a = a.astype(np.int16)
+    converted_image_b = b.astype(np.int16)
+    new_image_a = alpha * converted_image_a
+    new_image_b = (1 - alpha) * converted_image_b
+    return np.round((new_image_a+new_image_b)).astype(np.uint8)
     raise NotImplementedError
