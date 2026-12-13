@@ -28,9 +28,6 @@ def adjust_brightness(image, amount):
     new_image = converted_image + amount
     return np.clip(new_image, 0, 255).astype(np.uint8)
 
-    raise NotImplementedError
-
-
 def adjust_contrast(image, factor):
     """Change the contrast around the middle value 128.
 
@@ -45,9 +42,6 @@ def adjust_contrast(image, factor):
     new_image = (converted_image - 128)*factor + 128
     return np.clip(new_image, 0, 255).round().astype(np.uint8)
 
-    raise NotImplementedError
-
-
 def invert(image):
     """The negative of the image.
 
@@ -59,8 +53,6 @@ def invert(image):
     converted_image = image.astype(np.int16)
     new_image = (255 - converted_image)
     return new_image.astype(np.uint8)
-
-    raise NotImplementedError
 
 
 def gamma(image, g):
@@ -81,9 +73,6 @@ def gamma(image, g):
     new_image = 255*(converted_image/255)**g
     return np.round(new_image).astype(np.uint8)
 
-    raise NotImplementedError
-
-
 def tint(image, factors):
     """Give the image a colour tint by multiplying every channel by its own factor.
 
@@ -99,8 +88,6 @@ def tint(image, factors):
     new_image = converted_image * factors
     return np.clip(np.round(new_image), 0, 255).astype(np.uint8)
 
-    raise NotImplementedError
-
 
 def sepia(image):
     """The sepia effect ('old photo') of a colour image.
@@ -115,10 +102,9 @@ def sepia(image):
         (the rows of the matrix SEPIA), rounded with np.round and clipped to 0 - 255.
         Example: the pixel (100, 100, 100) becomes (135, 120, 94). Use broadcasting, no loop over the pixels.
     """
-    converted_image = image.astype(np.int16)
-    new_image = np.matmul(converted_image, SEPIA.T)
-    return np.clip(np.round(new_image), 0, 255).astype(np.uint8)
-    raise NotImplementedError
+    converted_image = image.astype(np.float32)
+    new_image = np.sum(converted_image[:,:, None, :] * SEPIA, axis=-1)
+    return np.clip(np.round((new_image)), 0, 255).astype(np.uint8)
 
 
 def blend(a, b, alpha):
@@ -139,4 +125,3 @@ def blend(a, b, alpha):
     new_image_a = alpha * converted_image_a
     new_image_b = (1 - alpha) * converted_image_b
     return np.round((new_image_a+new_image_b)).astype(np.uint8)
-    raise NotImplementedError
