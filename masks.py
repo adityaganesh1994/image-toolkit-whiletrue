@@ -17,8 +17,9 @@ def threshold(grey, level):
     Returns
         A new bool array of shape (h, w): True where the value is at least level (>=), False elsewhere.
     """
-    pass
-    raise NotImplementedError
+    converted_image = grey.astype(np.int16)
+    new_image       = converted_image >= level
+    return new_image
 
 
 def colour_mask(image, colour, tolerance):
