@@ -17,9 +17,9 @@ def threshold(grey, level):
     Returns
         A new bool array of shape (h, w): True where the value is at least level (>=), False elsewhere.
     """
-    converted_image = grey.astype(np.int16)
-    new_image       = converted_image >= level
-    return new_image
+    converted_image     = grey.astype(np.int16)
+    threshold_check     = converted_image >= level
+    return threshold_check
 
 
 def colour_mask(image, colour, tolerance):
@@ -34,8 +34,14 @@ def colour_mask(image, colour, tolerance):
         (|red - colour[0]| <= tolerance and the same for green and blue). tolerance 0 selects exactly that colour.
         Watch out: subtracting uint8 values wraps around.
     """
-    raise NotImplementedError
-
+    converted_image     = image.astype(np.int16)
+    red, green, blue    = converted_image[:,:,0], converted_image[:,:,1], converted_image[:,:,2]
+    mask_check          = (
+        (np.abs(red - colour[0]) <= tolerance) 
+        & (np.abs(green - colour[1]) <= tolerance) 
+        & (np.abs(blue - colour[2]) <= tolerance)
+    )
+    return mask_check
 
 def apply_mask(image, mask, colour):
     """Paint the selected pixels in one colour.
