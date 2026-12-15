@@ -43,6 +43,7 @@ def colour_mask(image, colour, tolerance):
     )
     return mask_check
 
+
 def apply_mask(image, mask, colour):
     """Paint the selected pixels in one colour.
 
@@ -56,7 +57,14 @@ def apply_mask(image, mask, colour):
     Raises
         ValueError if mask does not have the shape (h, w) of the image.
     """
-    raise NotImplementedError
+    if mask.shape != image[:,:,0].shape:
+        raise ValueError
+    
+    converted_image     = image.astype(np.int16)
+    red, green, blue    = converted_image[:,:,0], converted_image[:,:,1], converted_image[:,:,2]
+    red[mask], green[mask], blue[mask]  = colour[0], colour[1], colour[2]
+    
+    return np.stack([red, green, blue],axis=2).astype(np.uint8)
 
 
 def green_screen(foreground, background, tolerance=80):
@@ -73,7 +81,13 @@ def green_screen(foreground, background, tolerance=80):
     Raises
         ValueError if the two images do not have the same shape.
     """
-    raise NotImplementedError
+    if foreground.shape != background.shape:
+        raise ValueError
+
+    new_foreground  = foreground.astype(np.int16)
+    new_foreground[colour_mask(foreground, (0, 255, 0), tolerance)] = background[colour_mask(foreground, (0, 255, 0), tolerance)]
+
+    return new_foreground.astype(np.uint8)
 
 
 def bounding_box(mask):
@@ -87,7 +101,8 @@ def bounding_box(mask):
         Example: a mask with True only at row 2, column 3 gives (2, 2, 3, 3).
         None if the mask contains no True value.
     """
-    raise NotImplementedError
+    row_indices, column_indices = np.where(mask == 1)
+    return (min(row_indices), max(row_indices), min(column_indices), max(column_indices)) if mask.any() else None
 
 
 def posterize(image, levels):
@@ -117,4 +132,7 @@ def posterize(image, levels):
     Raises
         ValueError if levels is smaller than 2 or larger than 256.
     """
-    raise NotImplementedError
+    if levels < 2 or levels > 256:
+        raise ValueError
+
+    converted_image     = image.astype(np.int16)
