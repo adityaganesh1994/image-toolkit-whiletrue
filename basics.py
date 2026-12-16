@@ -84,7 +84,11 @@ def flip(image, direction):
     Raises
         ValueError for any other direction.
     """
-    raise NotImplementedError
+    if direction=='horizontal':
+        return image[:, ::-1]
+    if direction=='vertical':
+        return image[::-1]
+
 
 
 def rotate90(image):
