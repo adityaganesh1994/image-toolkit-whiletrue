@@ -49,7 +49,10 @@ def to_grey(image):
         grey = 0.299 * red + 0.587 * green + 0.114 * blue, rounded with np.round.
         Example: the pixel (255, 255, 255) becomes 255, the pixel (255, 0, 0) becomes 76.
     """
-    raise NotImplementedError
+    red, green, blue = image[:, :, 0], image[:, :, 1], image[:, :, 2]
+    grey = np.round(0.299 * red + 0.587 * green + 0.114 * blue).astype(np.uint8)
+    return grey
+
 
 
 def crop(image, top, left, height, width):
