@@ -136,3 +136,8 @@ def posterize(image, levels):
         raise ValueError
 
     converted_image     = image.astype(np.int16)
+    step                = 256 // levels
+    band                = np.arange(256) // step
+    table               = np.minimum(band, (levels - 1) )
+    
+    return table[converted_image].astype(np.uint8)*step
