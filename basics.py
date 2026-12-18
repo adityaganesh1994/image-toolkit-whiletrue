@@ -135,7 +135,11 @@ def thumbnail(image, factor):
     Raises
         ValueError if factor is not an integer (e.g. 1.5) or is smaller than 1.
     """
-    raise NotImplementedError
+    if type(factor)!=int or factor<1:
+        raise ValueError (f'''Factor should be an integer of at least 1. Current factor :{factor}''')
+    thumbnail=image.copy()
+    return thumbnail[::factor,::factor]
+  
 
 
 def side_by_side(left, right, gap=0):
@@ -150,4 +154,13 @@ def side_by_side(left, right, gap=0):
     Raises
         ValueError if the heights differ or if one image is colour and the other grey.
     """
-    raise NotImplementedError
+    h1=left.shape[0]
+    h2=right.shape[0]
+    if h1 != h2:
+        raise ValueError (f'The left image is not the same height as the right image. L: {h1}, R: {h2}')
+    if len(left.shape)!=len(right.shape):
+        raise ValueError (f'Images have to be both in colour or both grey. Mixing is not allowed')
+    white=np.full((h1,gap,3),[255,255,255])
+    return np.hstack((left,white,right))
+
+
