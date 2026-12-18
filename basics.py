@@ -69,7 +69,21 @@ def crop(image, top, left, height, width):
         ValueError if height or width is smaller than 1, if top or left is negative, or if the rectangle does not
         fit completely inside the image (top + height > h or left + width > w).
     """
-    raise NotImplementedError
+    h, w = image.shape[:2]
+    if top + height > h or left + width > w:
+        raise ValueError (f'''Rectangle does not fit in in image. 
+        Image dimensions: {image.shape[0]},{image.shape[1]}
+        Rectangle dimensions: {top+height},{left+width}
+        ''')
+    if width<1 or height<1 or top<0 or left<0:
+        raise ValueError (f'''Check values: 
+        width should be higher than 1: width is {width}
+        heigth should be higher than 1: heigth is {height}
+        left should be positive: left is {left}
+        top should be positive: top is {top}
+        ''')
+    return image[top:top + height, left:left + width]
+
 
 
 def flip(image, direction):
@@ -84,6 +98,8 @@ def flip(image, direction):
     Raises
         ValueError for any other direction.
     """
+    if direction not in ['horizontal','vertical']:
+        raise ValueError (f"Direction can only be 'horizontal' or 'vertical'. Current direction: {direction}")
     if direction=='horizontal':
         return image[:, ::-1]
     if direction=='vertical':
