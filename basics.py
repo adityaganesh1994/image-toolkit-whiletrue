@@ -33,8 +33,8 @@ def to_uint8(image):
         A new uint8 array with the SAME shape as image. Values below 0.0 are first set to 0.0, values above 1.0
         to 1.0 (clip); then multiply by 255 and round with np.round (0.5 -> 128, 1.0 -> 255, -0.3 -> 0, 7.0 -> 255).
     """
-    np.clip(image,0.0,1.0)
-    uint=np.round(image*255)
+    clipped=np.clip(image,0.0,1.0)
+    uint=np.round(clipped*255)
     return uint.astype(np.uint8)
     
 
@@ -71,16 +71,16 @@ def crop(image, top, left, height, width):
     """
     h, w = image.shape[:2]
     if top + height > h or left + width > w:
-        raise ValueError (f'''Rectangle does not fit in in image. 
+        raise ValueError (f'''Rectangle does not fit in image. 
         Image dimensions: {image.shape[0]},{image.shape[1]}
         Rectangle dimensions: {top+height},{left+width}
         ''')
     if width<1 or height<1 or top<0 or left<0:
         raise ValueError (f'''Check values: 
-        width should be higher than 1: width is {width}
-        heigth should be higher than 1: heigth is {height}
-        left should be positive: left is {left}
-        top should be positive: top is {top}
+        width should not be lower than 1: width is {width}
+        height should not be lower than 1: height is {height}
+        left cannot be negative: left is {left}
+        top cannot be negative: top is {top}
         ''')
     return image[top:top + height, left:left + width]
 
@@ -101,9 +101,9 @@ def flip(image, direction):
     if direction not in ['horizontal','vertical']:
         raise ValueError (f"Direction can only be 'horizontal' or 'vertical'. Current direction: {direction}")
     if direction=='horizontal':
-        return image[:, ::-1]
+        return image.copy()[:, ::-1]
     if direction=='vertical':
-        return image[::-1]
+        return image.copy()[::-1]
 
 
 
@@ -120,7 +120,12 @@ def rotate90(image):
                                               [6, 3]]
         Do not use np.rot90: combine a transpose (swap the first two axes) and a flip.
     """
-    raise NotImplementedError
+    if len(image.shape)==2:
+        rotated=image.T
+    else:
+        rotated=np.transpose(image.copy(),(1,0,2))
+    return flip(rotated,'horizontal')
+
 
 
 def thumbnail(image, factor):
@@ -160,7 +165,10 @@ def side_by_side(left, right, gap=0):
         raise ValueError (f'The left image is not the same height as the right image. L: {h1}, R: {h2}')
     if len(left.shape)!=len(right.shape):
         raise ValueError (f'Images have to be both in colour or both grey. Mixing is not allowed')
-    white=np.full((h1,gap,3),[255,255,255])
+    if len(left.shape)==2:
+        white=np.full((h1,gap),[255,255,255])
+    else:
+        white=np.full((h1,gap,3),[255,255,255])
     return np.hstack((left,white,right))
 
 
