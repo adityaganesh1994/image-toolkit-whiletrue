@@ -18,7 +18,12 @@ def histogram(grey):
         A NumPy integer array of shape (256,): element v is the number of pixels with value v
         (0 if no pixel has that value). The sum of the result is h * w.
     """
-    raise NotImplementedError
+    flat=grey.flatten()
+    grey_count=np.zeros((256,),dtype=np.int64)
+    value,frequency=np.unique(flat,return_counts=True)
+    grey_count[value]=frequency
+    return grey_count
+
 
 
 def channel_means(image):
@@ -30,7 +35,9 @@ def channel_means(image):
         A NumPy float array of shape (3,): [mean of red, mean of green, mean of blue], over all pixels,
         rounded to 2 decimals.
     """
-    raise NotImplementedError
+    red_av, green_av, blue_av = image[:, :, 0].mean(), image[:, :, 1].mean(), image[:, :, 2].mean()
+    return np.array([red_av,green_av,blue_av]).round(2)
+
 
 
 def brightness_stats(grey):
