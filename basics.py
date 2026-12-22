@@ -82,7 +82,8 @@ def crop(image, top, left, height, width):
         left cannot be negative: left is {left}
         top cannot be negative: top is {top}
         ''')
-    return image[top:top + height, left:left + width]
+    copy=image.copy()
+    return copy[top:top + height, left:left + width]
 
 
 
