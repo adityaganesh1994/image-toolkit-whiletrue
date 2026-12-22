@@ -160,16 +160,18 @@ def side_by_side(left, right, gap=0):
     Raises
         ValueError if the heights differ or if one image is colour and the other grey.
     """
+    left=left.astype(np.uint8)
+    right=right.astype(np.uint8)
     h1=left.shape[0]
     h2=right.shape[0]
     if h1 != h2:
         raise ValueError (f'The left image is not the same height as the right image. L: {h1}, R: {h2}')
     if len(left.shape)!=len(right.shape):
         raise ValueError (f'Images have to be both in colour or both grey. Mixing is not allowed')
-    if len(left.shape)==2:
-        white=np.full((h1,gap),[255,255,255])
+    if len(left.shape)<3:
+        white=np.full((h1,gap),255,dtype=np.uint8)
     else:
-        white=np.full((h1,gap,3),[255,255,255])
+        white=np.full((h1,gap,3),255,dtype=np.uint8)
     return np.hstack((left,white,right))
 
 
