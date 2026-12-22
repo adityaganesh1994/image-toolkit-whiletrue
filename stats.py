@@ -67,10 +67,16 @@ def auto_contrast(image):
     """
     converted_image     = image.astype(np.int16)
 
-    new_image           = (
-        (converted_image - converted_image.min(axis=(0,1), keepdims=True))
-         / (converted_image.max(axis=(0,1), keepdims=True) - converted_image.min(axis=(0,1), keepdims=True))
-    ) * 255
+    min_value           = converted_image.min(axis=(0,1), keepdims=True)
+    max_value           = converted_image.max(axis=(0,1), keepdims=True)
+
+    denom               = max_value - min_value
+
+    new_image           = np.where(
+        denom != 0,
+        ((converted_image - min_value) / np.where(denom == 0, 1, denom)) * 255,
+        converted_image
+    )
 
     return np.round(new_image, 0).astype(np.uint8)
 
