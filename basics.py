@@ -18,7 +18,10 @@ def to_float(image):
         A new float64 array with the SAME shape as image: every value divided by 255
         (0 -> 0.0, 255 -> 1.0, 51 -> 0.2).
     """
-    raise NotImplementedError
+    return image.astype(np.float64) / 255.0
+
+   
+
 
 
 def to_uint8(image):
@@ -30,7 +33,10 @@ def to_uint8(image):
         A new uint8 array with the SAME shape as image. Values below 0.0 are first set to 0.0, values above 1.0
         to 1.0 (clip); then multiply by 255 and round with np.round (0.5 -> 128, 1.0 -> 255, -0.3 -> 0, 7.0 -> 255).
     """
-    raise NotImplementedError
+    clipped=np.clip(image,0.0,1.0)
+    uint=np.round(clipped*255)
+    return uint.astype(np.uint8)
+    
 
 
 def to_grey(image):
@@ -43,7 +49,10 @@ def to_grey(image):
         grey = 0.299 * red + 0.587 * green + 0.114 * blue, rounded with np.round.
         Example: the pixel (255, 255, 255) becomes 255, the pixel (255, 0, 0) becomes 76.
     """
-    raise NotImplementedError
+    red, green, blue = image[:, :, 0], image[:, :, 1], image[:, :, 2]
+    grey = np.round(0.299 * red + 0.587 * green + 0.114 * blue).astype(np.uint8)
+    return grey
+
 
 
 def crop(image, top, left, height, width):
@@ -60,7 +69,22 @@ def crop(image, top, left, height, width):
         ValueError if height or width is smaller than 1, if top or left is negative, or if the rectangle does not
         fit completely inside the image (top + height > h or left + width > w).
     """
-    raise NotImplementedError
+    h, w = image.shape[:2]
+    if top + height > h or left + width > w:
+        raise ValueError (f'''Rectangle does not fit in image. 
+        Image dimensions: {image.shape[0]},{image.shape[1]}
+        Rectangle dimensions: {top+height},{left+width}
+        ''')
+    if width<1 or height<1 or top<0 or left<0:
+        raise ValueError (f'''Check values: 
+        width should not be lower than 1: width is {width}
+        height should not be lower than 1: height is {height}
+        left cannot be negative: left is {left}
+        top cannot be negative: top is {top}
+        ''')
+    copy=image.copy()
+    return copy[top:top + height, left:left + width]
+
 
 
 def flip(image, direction):
@@ -75,7 +99,13 @@ def flip(image, direction):
     Raises
         ValueError for any other direction.
     """
-    raise NotImplementedError
+    if direction not in ['horizontal','vertical']:
+        raise ValueError (f"Direction can only be 'horizontal' or 'vertical'. Current direction: {direction}")
+    if direction=='horizontal':
+        return image.copy()[:, ::-1]
+    if direction=='vertical':
+        return image.copy()[::-1]
+
 
 
 def rotate90(image):
@@ -91,7 +121,12 @@ def rotate90(image):
                                               [6, 3]]
         Do not use np.rot90: combine a transpose (swap the first two axes) and a flip.
     """
-    raise NotImplementedError
+    if len(image.shape)==2:
+        rotated=image.T
+    else:
+        rotated=np.transpose(image.copy(),(1,0,2))
+    return flip(rotated,'horizontal')
+
 
 
 def thumbnail(image, factor):
@@ -106,7 +141,11 @@ def thumbnail(image, factor):
     Raises
         ValueError if factor is not an integer (e.g. 1.5) or is smaller than 1.
     """
-    raise NotImplementedError
+    if type(factor)!=int or factor<1:
+        raise ValueError (f'''Factor should be an integer of at least 1. Current factor :{factor}''')
+    thumbnail=image.copy()
+    return thumbnail[::factor,::factor]
+  
 
 
 def side_by_side(left, right, gap=0):
@@ -121,4 +160,16 @@ def side_by_side(left, right, gap=0):
     Raises
         ValueError if the heights differ or if one image is colour and the other grey.
     """
-    raise NotImplementedError
+    h1=left.shape[0]
+    h2=right.shape[0]
+    if h1 != h2:
+        raise ValueError (f'The left image is not the same height as the right image. L: {h1}, R: {h2}')
+    if len(left.shape)!=len(right.shape):
+        raise ValueError (f'Images have to be both in colour or both grey. Mixing is not allowed')
+    if len(left.shape)==2:
+        white=np.full((h1,gap),[255,255,255])
+    else:
+        white=np.full((h1,gap,3),[255,255,255])
+    return np.hstack((left,white,right))
+
+
