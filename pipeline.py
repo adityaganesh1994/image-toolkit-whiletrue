@@ -111,4 +111,33 @@ def contact_sheet(images, columns, gap=4, background=255):
     Raises
         ValueError if images is empty or columns < 1.
     """
-    raise NotImplementedError
+    if len(images) == 0 or columns < 1:
+        raise ValueError
+
+    cell_height     = max([img.shape[0] for img in images])
+    cell_width      = max([img.shape[1] for img in images])
+    rows            = int(np.ceil(len(images) / columns))
+    height          = rows * cell_height + (rows + 1) * gap
+    width           = columns * cell_width + (columns + 1) * gap
+
+    # Initialize entire grid with background
+    grid_total      = np.ones((height, width, 3), dtype=int) * background
+    
+    for row in range(rows):
+        for col in range(columns):
+            # Starting index of cell:
+            row_index       = gap + row * (cell_height + gap)
+            column_index    = gap + col * (cell_width + gap)
+
+            # Image in cell:
+            i   = (row * columns) + col                                 # index of current image
+            if i >= len(images):                                        # background only
+                continue
+
+            image = images[i]                                           # current image from list
+            if len(image.shape) < 3:                                                        
+                image   = np.stack([image, image, image], axis=2)
+
+            grid_total[row_index:row_index+image.shape[0], column_index:column_index+image.shape[1], :] = image
+
+    return grid_total.astype(np.uint8)
