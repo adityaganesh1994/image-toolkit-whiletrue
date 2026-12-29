@@ -47,6 +47,10 @@ import stats
 #   - Your recipe only runs when all the functions it uses are on main; until then main.py skips it.
 RECIPES = {
     'negative': [(colour.invert, {})],
+    'dramatic': [(colour.adjust_brightness, {"amount": -15}), 
+                 (colour.adjust_contrast, {"factor" : 1.5}),
+                 (colour.gamma, {"g" : 1.2}),
+                 (basics.flip, {"direction" : "horizontal"})]
     # add the recipes of the group below: one line per member
 }
 
