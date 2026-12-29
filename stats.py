@@ -51,7 +51,12 @@ def brightness_stats(grey):
         'std' is the population standard deviation (NumPy's default, ddof=0).
         Example: {'min': 3, 'max': 250, 'mean': 127.41, 'median': 126.0, 'std': 73.9}
     """
-    raise NotImplementedError
+    dict_brstats = {'min' : int(np.min(grey)), 
+                   'max' : int(np.max(grey)), 
+                   'mean' : round(float(np.mean(grey)),2), 
+                   'median' : round(float(np.median(grey)),2),
+                   'std' : round(float(np.std(grey)),2)}
+    return dict_brstats
 
 
 def auto_contrast(image):
@@ -92,8 +97,11 @@ def difference(a, b):
     Raises
         ValueError if the shapes differ.
     """
-    raise NotImplementedError
-
+    if a.shape != b.shape:
+        raise ValueError("images need to be the same shape")
+    a_converted = a.astype(np.int16)
+    b_converted = b.astype(np.int16)
+    return round(float(np.mean(np.abs(a_converted-b_converted))),2)
 
 def brightest_block(grey, size):
     """Find the brightest square block of a grey image.
